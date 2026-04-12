@@ -13,7 +13,7 @@ export default function Toast({ toast, onDismiss }) {
   const isSuccess = toast.type === 'success'
 
   return (
-    <div className="fixed bottom-6 right-6 z-[100] animate-slide-up max-w-sm w-full">
+    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-[100] animate-slide-up sm:max-w-sm sm:w-full">
       <div className={`flex items-start gap-3 p-4 rounded-2xl shadow-2xl border ${
         isSuccess
           ? 'bg-emerald-900/90 border-emerald-700 text-emerald-100'
@@ -31,7 +31,7 @@ export default function Toast({ toast, onDismiss }) {
         </div>
         <button
           onClick={onDismiss}
-          className="flex-shrink-0 opacity-60 hover:opacity-100 transition-opacity"
+          className="flex-shrink-0 opacity-60 hover:opacity-100 transition-opacity p-0.5"
         >
           <X size={16} />
         </button>

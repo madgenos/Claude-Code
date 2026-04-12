@@ -64,7 +64,6 @@ export default function Charts({ monthlyData, selectedYear }) {
     return { month: m.month, Cumulative: cumulative }
   })
 
-  // Expense breakdown
   const expByCat = {}
   monthlyData.forEach(m =>
     m.entries.filter(e => e.type === 'expense').forEach(e => {
@@ -76,7 +75,6 @@ export default function Charts({ monthlyData, selectedYear }) {
     .sort((a, b) => b[1] - a[1])
     .map(([name, value]) => ({ name, value, pct: totExp > 0 ? ((value / totExp) * 100).toFixed(0) : 0 }))
 
-  // Revenue breakdown
   const revByCat = {}
   monthlyData.forEach(m =>
     m.entries.filter(e => e.type === 'revenue').forEach(e => {
@@ -101,43 +99,43 @@ export default function Charts({ monthlyData, selectedYear }) {
   }
 
   const axisProps = {
-    tick: { fill: '#94a3b8', fontSize: 11 },
+    tick: { fill: '#94a3b8', fontSize: 10 },
     axisLine: { stroke: '#1e293b' },
     tickLine: false,
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       {/* Revenue vs Expenses */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-        <h3 className="text-white font-semibold mb-1">Revenue vs Expenses</h3>
-        <p className="text-slate-500 text-sm mb-5">Monthly comparison for {selectedYear} (IDR)</p>
-        <ResponsiveContainer width="100%" height={280}>
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6">
+        <h3 className="text-white font-semibold mb-0.5">Revenue vs Expenses</h3>
+        <p className="text-slate-500 text-xs sm:text-sm mb-4 sm:mb-5">Monthly comparison for {selectedYear} (IDR)</p>
+        <ResponsiveContainer width="100%" height={220}>
           <BarChart data={chartData} barCategoryGap="30%">
             <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
             <XAxis dataKey="month" {...axisProps} />
-            <YAxis tickFormatter={fmtIDRShort} {...axisProps} axisLine={false} width={70} />
+            <YAxis tickFormatter={fmtIDRShort} {...axisProps} axisLine={false} width={58} />
             <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
-            <Legend wrapperStyle={{ color: '#94a3b8', fontSize: '12px', paddingTop: '12px' }} />
-            <Bar dataKey="Revenue"  fill="#4ade80" radius={[4,4,0,0]} maxBarSize={40} />
-            <Bar dataKey="Expenses" fill="#f87171" radius={[4,4,0,0]} maxBarSize={40} />
+            <Legend wrapperStyle={{ color: '#94a3b8', fontSize: '11px', paddingTop: '10px' }} />
+            <Bar dataKey="Revenue"  fill="#4ade80" radius={[4,4,0,0]} maxBarSize={36} />
+            <Bar dataKey="Expenses" fill="#f87171" radius={[4,4,0,0]} maxBarSize={36} />
           </BarChart>
         </ResponsiveContainer>
       </div>
 
       {/* Net P&L + Cumulative */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-          <h3 className="text-white font-semibold mb-1">Monthly Net P&L</h3>
-          <p className="text-slate-500 text-sm mb-5">Profit or loss per month (IDR)</p>
-          <ResponsiveContainer width="100%" height={220}>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6">
+          <h3 className="text-white font-semibold mb-0.5">Monthly Net P&L</h3>
+          <p className="text-slate-500 text-xs sm:text-sm mb-4 sm:mb-5">Profit or loss per month (IDR)</p>
+          <ResponsiveContainer width="100%" height={190}>
             <BarChart data={chartData} barCategoryGap="35%">
               <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
               <XAxis dataKey="month" {...axisProps} />
-              <YAxis tickFormatter={fmtIDRShort} {...axisProps} axisLine={false} width={70} />
+              <YAxis tickFormatter={fmtIDRShort} {...axisProps} axisLine={false} width={58} />
               <Tooltip content={<ProfitTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
               <ReferenceLine y={0} stroke="#334155" strokeWidth={1.5} />
-              <Bar dataKey="Net P&L" radius={[4,4,0,0]} maxBarSize={36}>
+              <Bar dataKey="Net P&L" radius={[4,4,0,0]} maxBarSize={32}>
                 {chartData.map((entry, idx) => (
                   <Cell key={idx} fill={entry['Net P&L'] >= 0 ? '#4ade80' : '#f87171'} />
                 ))}
@@ -146,14 +144,14 @@ export default function Charts({ monthlyData, selectedYear }) {
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-          <h3 className="text-white font-semibold mb-1">Cumulative P&L</h3>
-          <p className="text-slate-500 text-sm mb-5">Running total over {selectedYear} (IDR)</p>
-          <ResponsiveContainer width="100%" height={220}>
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6">
+          <h3 className="text-white font-semibold mb-0.5">Cumulative P&L</h3>
+          <p className="text-slate-500 text-xs sm:text-sm mb-4 sm:mb-5">Running total over {selectedYear} (IDR)</p>
+          <ResponsiveContainer width="100%" height={190}>
             <LineChart data={cumulativeData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
               <XAxis dataKey="month" {...axisProps} />
-              <YAxis tickFormatter={fmtIDRShort} {...axisProps} axisLine={false} width={70} />
+              <YAxis tickFormatter={fmtIDRShort} {...axisProps} axisLine={false} width={58} />
               <Tooltip content={<ProfitTooltip />} cursor={{ stroke: '#334155', strokeWidth: 1.5 }} />
               <ReferenceLine y={0} stroke="#334155" strokeWidth={1.5} />
               <Line
@@ -171,18 +169,18 @@ export default function Charts({ monthlyData, selectedYear }) {
 
       {/* Category pies */}
       {(revPie.length > 0 || expPie.length > 0) && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
           {[
             { data: revPie, title: 'Revenue by Category', sub: 'Where your money comes from' },
             { data: expPie, title: 'Expenses by Category', sub: 'Where your money goes' },
           ].map(({ data, title, sub }) => data.length > 0 && (
-            <div key={title} className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-              <h3 className="text-white font-semibold mb-1">{title}</h3>
-              <p className="text-slate-500 text-sm mb-4">{sub}</p>
+            <div key={title} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6">
+              <h3 className="text-white font-semibold mb-0.5">{title}</h3>
+              <p className="text-slate-500 text-xs sm:text-sm mb-4">{sub}</p>
               <div className="flex items-center gap-4">
                 <div className="flex-shrink-0">
-                  <PieChart width={140} height={140}>
-                    <Pie data={data} cx={65} cy={65} innerRadius={40} outerRadius={65} dataKey="value" strokeWidth={0}>
+                  <PieChart width={120} height={120}>
+                    <Pie data={data} cx={55} cy={55} innerRadius={32} outerRadius={55} dataKey="value" strokeWidth={0}>
                       {data.map((_, idx) => (
                         <Cell key={idx} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
                       ))}
@@ -190,10 +188,10 @@ export default function Charts({ monthlyData, selectedYear }) {
                     <Tooltip content={<PieTooltip />} />
                   </PieChart>
                 </div>
-                <div className="flex-1 space-y-2 min-w-0">
+                <div className="flex-1 space-y-1.5 min-w-0">
                   {data.map((item, idx) => (
                     <div key={item.name} className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: PIE_COLORS[idx % PIE_COLORS.length] }} />
+                      <span className="w-2 h-2 rounded-sm flex-shrink-0" style={{ background: PIE_COLORS[idx % PIE_COLORS.length] }} />
                       <span className="text-slate-400 text-xs truncate flex-1">{item.name}</span>
                       <span className="text-slate-300 text-xs font-medium flex-shrink-0">{item.pct}%</span>
                     </div>

@@ -3,15 +3,15 @@ import { fmtIDR } from '../utils/currency'
 
 function Card({ icon: Icon, iconBg, label, value, valueColor, sub }) {
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition-all">
-      <div className="flex items-start justify-between mb-4">
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${iconBg}`}>
-          <Icon size={18} />
+    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-5 hover:border-slate-700 transition-all">
+      <div className="flex items-start justify-between mb-2 sm:mb-4">
+        <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}>
+          <Icon size={16} />
         </div>
       </div>
-      <div className={`text-xl font-bold ${valueColor} mb-1 truncate`}>{value}</div>
-      <div className="text-slate-400 text-sm">{label}</div>
-      {sub && <div className="text-slate-500 text-xs mt-1">{sub}</div>}
+      <div className={`text-base sm:text-xl font-bold ${valueColor} mb-0.5 truncate`}>{value}</div>
+      <div className="text-slate-400 text-xs sm:text-sm">{label}</div>
+      {sub && <div className="text-slate-500 text-xs mt-0.5">{sub}</div>}
     </div>
   )
 }
@@ -26,7 +26,7 @@ export default function SummaryCards({
     : 0
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <Card
         icon={TrendingUp}
         iconBg="bg-emerald-500/10 text-emerald-400"

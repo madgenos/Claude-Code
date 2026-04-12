@@ -16,12 +16,11 @@ function EntryRow({ entry, onDelete, onEdit }) {
 
   return (
     <tr className="border-t border-slate-800/50 group animate-slide-up">
-      <td className="py-2.5 pl-10 pr-3">
+      <td className="py-2 sm:py-2.5 pl-8 sm:pl-10 pr-2 sm:pr-3">
         <div className="flex items-center gap-2">
           <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${isRevenue ? 'bg-emerald-400' : 'bg-red-400'}`} />
-          <span className="text-slate-300 text-sm">{entry.description}</span>
+          <span className="text-slate-300 text-xs sm:text-sm">{entry.description}</span>
         </div>
-        {/* FX info for USD entries */}
         {currency === 'USD' && entry.fxRate && (
           <p className="text-slate-500 text-xs pl-3.5 mt-0.5">
             ${displayAmount.toLocaleString()} × {entry.fxRate.toLocaleString()} = {fmtIDR(entry.amount)}
@@ -29,7 +28,8 @@ function EntryRow({ entry, onDelete, onEdit }) {
         )}
         {entry.note && <p className="text-slate-500 text-xs pl-3.5 mt-0.5">{entry.note}</p>}
       </td>
-      <td className="py-2.5 px-3">
+      {/* Category — hidden on mobile to save space */}
+      <td className="py-2 sm:py-2.5 px-2 sm:px-3 hidden sm:table-cell">
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="inline-block px-2 py-0.5 rounded-md text-xs bg-slate-800 text-slate-400">
             {entry.category}
@@ -41,22 +41,23 @@ function EntryRow({ entry, onDelete, onEdit }) {
           )}
         </div>
       </td>
-      <td className="py-2.5 px-3 text-right">
-        <span className={`text-sm font-medium ${isRevenue ? 'text-emerald-400' : 'text-red-400'}`}>
+      <td className="py-2 sm:py-2.5 px-2 sm:px-3 text-right">
+        <span className={`text-xs sm:text-sm font-medium ${isRevenue ? 'text-emerald-400' : 'text-red-400'}`}>
           {isRevenue ? '+' : '-'}{fmtIDR(entry.amount)}
         </span>
       </td>
-      <td className="py-2.5 pl-3 pr-4">
-        <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      {/* Edit/Delete: always visible on mobile, hover-only on desktop */}
+      <td className="py-2 sm:py-2.5 pl-1 sm:pl-3 pr-2 sm:pr-4">
+        <div className="flex items-center justify-end gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
           <button
             onClick={() => onEdit(entry)}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-400 hover:bg-blue-500/10 transition-all"
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-400 hover:bg-blue-500/10 active:bg-blue-500/20 transition-all"
           >
             <Pencil size={13} />
           </button>
           <button
             onClick={() => onDelete(entry.id)}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all"
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 active:bg-red-500/20 transition-all"
           >
             <Trash2 size={13} />
           </button>
@@ -79,11 +80,11 @@ function MonthRow({ data, onDeleteEntry, onEditEntry }) {
       <tr
         onClick={() => hasEntries && setExpanded(e => !e)}
         className={`border-t border-slate-800 transition-all ${
-          hasEntries ? 'cursor-pointer hover:bg-slate-800/40' : ''
+          hasEntries ? 'cursor-pointer hover:bg-slate-800/40 active:bg-slate-800/60' : ''
         } ${isEmpty ? 'opacity-40' : ''}`}
       >
-        <td className="py-4 pl-4 pr-3">
-          <div className="flex items-center gap-2">
+        <td className="py-3 sm:py-4 pl-3 sm:pl-4 pr-2 sm:pr-3">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {hasEntries
               ? expanded
                 ? <ChevronDown size={14} className="text-slate-400 flex-shrink-0" />
@@ -92,31 +93,31 @@ function MonthRow({ data, onDeleteEntry, onEditEntry }) {
             }
             <span className="font-semibold text-sm text-slate-200">{data.month}</span>
             {hasEntries && (
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-500 hidden sm:inline">
                 {data.entries.length} item{data.entries.length !== 1 ? 's' : ''}
               </span>
             )}
           </div>
         </td>
-        <td className="py-4 px-3 text-right">
+        <td className="py-3 sm:py-4 px-2 sm:px-3 text-right">
           {data.revenue > 0
-            ? <span className="text-emerald-400 font-medium text-sm">{fmtIDR(data.revenue)}</span>
+            ? <span className="text-emerald-400 font-medium text-xs sm:text-sm">{fmtIDR(data.revenue)}</span>
             : <span className="text-slate-700">—</span>
           }
         </td>
-        <td className="py-4 px-3 text-right">
+        <td className="py-3 sm:py-4 px-2 sm:px-3 text-right">
           {data.expenses > 0
-            ? <span className="text-red-400 font-medium text-sm">{fmtIDR(data.expenses)}</span>
+            ? <span className="text-red-400 font-medium text-xs sm:text-sm">{fmtIDR(data.expenses)}</span>
             : <span className="text-slate-700">—</span>
           }
         </td>
-        <td className="py-4 pl-3 pr-4 text-right">
-          <div className="flex items-center justify-end gap-2">
+        <td className="py-3 sm:py-4 pl-2 sm:pl-3 pr-3 sm:pr-4 text-right">
+          <div className="flex items-center justify-end gap-1 sm:gap-2">
             {!isEmpty && (
               <>
-                <ProfitCell value={data.profit} />
+                <span className="text-xs sm:text-sm"><ProfitCell value={data.profit} /></span>
                 {profitPct !== null && (
-                  <span className={`text-xs px-1.5 py-0.5 rounded-md ${
+                  <span className={`text-xs px-1 sm:px-1.5 py-0.5 rounded-md hidden sm:inline ${
                     data.profit >= 0
                       ? 'bg-emerald-500/10 text-emerald-500'
                       : 'bg-red-500/10 text-red-500'
@@ -134,10 +135,10 @@ function MonthRow({ data, onDeleteEntry, onEditEntry }) {
       {expanded && hasEntries && (
         <>
           <tr className="bg-slate-900/60">
-            <td className="py-1.5 pl-10 pr-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Description</td>
-            <td className="py-1.5 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Category</td>
-            <td className="py-1.5 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Amount (IDR)</td>
-            <td className="py-1.5 pl-3 pr-4" />
+            <td className="py-1.5 pl-8 sm:pl-10 pr-2 sm:pr-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Description</td>
+            <td className="py-1.5 px-2 sm:px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider hidden sm:table-cell">Category</td>
+            <td className="py-1.5 px-2 sm:px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Amount</td>
+            <td className="py-1.5 pl-1 sm:pl-3 pr-2 sm:pr-4" />
           </tr>
           {data.entries.filter(e => e.type === 'revenue').map(entry => (
             <EntryRow key={entry.id} entry={entry} onDelete={onDeleteEntry} onEdit={onEditEntry} />
@@ -163,10 +164,14 @@ export default function PnLTable({ monthlyData, onDeleteEntry, onEditEntry }) {
         <table className="w-full">
           <thead>
             <tr className="border-b border-slate-800">
-              <th className="py-3.5 pl-4 pr-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Month</th>
-              <th className="py-3.5 px-3 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">Revenue (IDR)</th>
-              <th className="py-3.5 px-3 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">Expenses (IDR)</th>
-              <th className="py-3.5 pl-3 pr-4 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">Net P&L</th>
+              <th className="py-3 sm:py-3.5 pl-3 sm:pl-4 pr-2 sm:pr-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Month</th>
+              <th className="py-3 sm:py-3.5 px-2 sm:px-3 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                Revenue<span className="hidden sm:inline"> (IDR)</span>
+              </th>
+              <th className="py-3 sm:py-3.5 px-2 sm:px-3 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                Expenses<span className="hidden sm:inline"> (IDR)</span>
+              </th>
+              <th className="py-3 sm:py-3.5 pl-2 sm:pl-3 pr-3 sm:pr-4 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">Net P&L</th>
             </tr>
           </thead>
           <tbody>
@@ -181,14 +186,14 @@ export default function PnLTable({ monthlyData, onDeleteEntry, onEditEntry }) {
           </tbody>
           <tfoot>
             <tr className="border-t-2 border-slate-700 bg-slate-800/50">
-              <td className="py-4 pl-4 pr-3 text-sm font-bold text-white">Full Year</td>
-              <td className="py-4 px-3 text-right text-sm font-bold text-emerald-400">
+              <td className="py-3 sm:py-4 pl-3 sm:pl-4 pr-2 sm:pr-3 text-sm font-bold text-white">Full Year</td>
+              <td className="py-3 sm:py-4 px-2 sm:px-3 text-right text-xs sm:text-sm font-bold text-emerald-400">
                 {totalRevenue > 0 ? fmtIDR(totalRevenue) : '—'}
               </td>
-              <td className="py-4 px-3 text-right text-sm font-bold text-red-400">
+              <td className="py-3 sm:py-4 px-2 sm:px-3 text-right text-xs sm:text-sm font-bold text-red-400">
                 {totalExpenses > 0 ? fmtIDR(totalExpenses) : '—'}
               </td>
-              <td className="py-4 pl-3 pr-4 text-right text-sm font-bold">
+              <td className="py-3 sm:py-4 pl-2 sm:pl-3 pr-3 sm:pr-4 text-right text-xs sm:text-sm font-bold">
                 {hasAnyData ? <ProfitCell value={totalProfit} /> : <span className="text-slate-700">—</span>}
               </td>
             </tr>
@@ -197,11 +202,11 @@ export default function PnLTable({ monthlyData, onDeleteEntry, onEditEntry }) {
       </div>
 
       {!hasAnyData && (
-        <div className="py-16 text-center">
+        <div className="py-14 text-center px-4">
           <div className="text-4xl mb-3">📊</div>
           <p className="text-slate-400 font-medium">No entries yet</p>
           <p className="text-slate-600 text-sm mt-1">
-            Click "Add Entry" to record manually, or "Import" to load from Excel
+            Tap "Add Entry" to record manually, or "Import" to load from Excel
           </p>
         </div>
       )}

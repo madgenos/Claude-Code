@@ -121,7 +121,7 @@ export default function EntryPanel({ editEntry, onAdd, onUpdate, onClose, curren
   return (
     <div className="fixed right-0 top-0 h-full w-full sm:w-[460px] bg-slate-900 border-l border-slate-800 z-50 flex flex-col shadow-2xl animate-slide-up overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-5 border-b border-slate-800 flex-shrink-0">
+      <div className="flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-800 flex-shrink-0">
         <div>
           <h2 className="text-lg font-semibold text-white">
             {editEntry ? 'Edit Entry' : 'Add Entry'}
@@ -137,7 +137,7 @@ export default function EntryPanel({ editEntry, onAdd, onUpdate, onClose, curren
       </div>
 
       {/* Scrollable form */}
-      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
 
         {/* Type */}
         <Field label="Type">
@@ -315,7 +315,7 @@ export default function EntryPanel({ editEntry, onAdd, onUpdate, onClose, curren
       </form>
 
       {/* Footer */}
-      <div className="px-6 py-4 border-t border-slate-800 flex gap-3 flex-shrink-0">
+      <div className="px-4 sm:px-6 py-4 border-t border-slate-800 flex gap-3 flex-shrink-0">
         <button
           type="button"
           onClick={onClose}
