@@ -6,6 +6,7 @@ import PnLTable from './components/PnLTable'
 import Charts from './components/Charts'
 import Toast from './components/Toast'
 import { exportToExcel, importFromExcel } from './utils/excel'
+import { supabase, toDb, fromDb } from './utils/supabase'
 
 export const MONTHS = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -14,87 +15,97 @@ export const MONTHS = [
 
 const CURRENT_YEAR = new Date().getFullYear()
 
-function loadFromStorage() {
-  try {
-    const raw = localStorage.getItem('sidehustle-pnl')
-    return raw ? JSON.parse(raw) : []
-  } catch {
-    return []
-  }
-}
-
 export default function App() {
-  const [entries, setEntries]       = useState(loadFromStorage)
+  const [entries, setEntries]           = useState([])
+  const [loading, setLoading]           = useState(true)
   const [selectedYear, setSelectedYear] = useState(CURRENT_YEAR)
-  const [activeView, setActiveView] = useState('table')
-  const [showPanel, setShowPanel]   = useState(false)
-  const [editEntry, setEditEntry]   = useState(null)
-  const [toast, setToast]           = useState(null)
-  const fileInputRef                = useRef(null)
+  const [activeView, setActiveView]     = useState('table')
+  const [showPanel, setShowPanel]       = useState(false)
+  const [editEntry, setEditEntry]       = useState(null)
+  const [toast, setToast]               = useState(null)
+  const fileInputRef                    = useRef(null)
 
-  useEffect(() => {
-    localStorage.setItem('sidehustle-pnl', JSON.stringify(entries))
-  }, [entries])
-
-  const showToast = (type, title, message) => setToast({ type, title, message })
+  const showToast    = (type, title, message) => setToast({ type, title, message })
   const dismissToast = useCallback(() => setToast(null), [])
 
-  // ── CRUD ──────────────────────────────────────────────────────────────────
-  const addEntry = (entry) => {
-    setEntries(prev => [...prev, { ...entry, id: crypto.randomUUID() }])
+  // ── FETCH ──────────────────────────────────────────────────────────────────
+  useEffect(() => {
+    fetchEntries()
+  }, [])
+
+  const fetchEntries = async () => {
+    setLoading(true)
+    const { data, error } = await supabase
+      .from('entries')
+      .select('*')
+      .order('created_at', { ascending: true })
+
+    if (error) {
+      showToast('error', 'Could not load data', error.message)
+    } else {
+      setEntries(data.map(fromDb))
+    }
+    setLoading(false)
+  }
+
+  // ── CRUD ───────────────────────────────────────────────────────────────────
+  const addEntry = async (entry) => {
+    const newEntry = { ...entry, id: crypto.randomUUID() }
+    const { error } = await supabase.from('entries').insert([toDb(newEntry)])
+    if (error) { showToast('error', 'Failed to add entry', error.message); return }
+    setEntries(prev => [...prev, newEntry])
     setShowPanel(false)
     showToast('success', 'Entry added')
   }
 
-  const updateEntry = (updated) => {
+  const updateEntry = async (updated) => {
+    const { error } = await supabase.from('entries').update(toDb(updated)).eq('id', updated.id)
+    if (error) { showToast('error', 'Failed to update entry', error.message); return }
     setEntries(prev => prev.map(e => e.id === updated.id ? updated : e))
     setEditEntry(null)
     setShowPanel(false)
     showToast('success', 'Entry updated')
   }
 
-  const deleteEntry = (id) => {
+  const deleteEntry = async (id) => {
+    const { error } = await supabase.from('entries').delete().eq('id', id)
+    if (error) { showToast('error', 'Failed to delete entry', error.message); return }
     setEntries(prev => prev.filter(e => e.id !== id))
   }
 
-  const openEdit = (entry) => {
-    setEditEntry(entry)
-    setShowPanel(true)
-  }
+  const openEdit = (entry) => { setEditEntry(entry); setShowPanel(true) }
+  const closePanel = () => { setShowPanel(false); setEditEntry(null) }
 
-  const closePanel = () => {
-    setShowPanel(false)
-    setEditEntry(null)
-  }
-
-  // ── IMPORT ────────────────────────────────────────────────────────────────
+  // ── IMPORT ─────────────────────────────────────────────────────────────────
   const handleImportClick = () => fileInputRef.current?.click()
 
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0]
     if (!file) return
-    e.target.value = '' // reset so same file can be re-imported
+    e.target.value = ''
 
     try {
       const { entries: imported, errors } = await importFromExcel(file)
-
-      if (imported.length > 0) {
-        setEntries(prev => [...prev, ...imported])
-        const errMsg = errors.length > 0
-          ? `\n⚠ ${errors.length} row(s) skipped:\n${errors.slice(0, 3).join('\n')}${errors.length > 3 ? `\n...and ${errors.length - 3} more` : ''}`
-          : ''
-        showToast('success', `${imported.length} entries imported`, errMsg || undefined)
-      } else if (errors.length > 0) {
+      if (imported.length === 0 && errors.length > 0) {
         showToast('error', 'Import failed', errors.slice(0, 5).join('\n'))
-      } else {
-        showToast('error', 'No data found', 'The file appears to be empty.')
+        return
       }
+
+      // Bulk insert into Supabase
+      const { error } = await supabase.from('entries').insert(imported.map(toDb))
+      if (error) { showToast('error', 'Import failed', error.message); return }
+
+      setEntries(prev => [...prev, ...imported])
+      const errMsg = errors.length > 0
+        ? `\n⚠ ${errors.length} row(s) skipped:\n${errors.slice(0, 3).join('\n')}`
+        : ''
+      showToast('success', `${imported.length} entries imported`, errMsg || undefined)
     } catch (err) {
       showToast('error', 'Could not read file', err.message)
     }
   }
 
-  // ── EXPORT ────────────────────────────────────────────────────────────────
+  // ── EXPORT ─────────────────────────────────────────────────────────────────
   const handleExport = () => {
     try {
       exportToExcel(entries, selectedYear)
@@ -104,7 +115,7 @@ export default function App() {
     }
   }
 
-  // ── DATA ──────────────────────────────────────────────────────────────────
+  // ── DATA ───────────────────────────────────────────────────────────────────
   const yearEntries = entries.filter(e => e.year === selectedYear)
 
   const monthlyData = MONTHS.map((month, idx) => {
@@ -126,7 +137,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
-      {/* Background gradients */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-32 left-1/4 w-[600px] h-[600px] bg-emerald-500/5 rounded-full blur-3xl" />
         <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-violet-500/5 rounded-full blur-3xl" />
@@ -155,7 +165,12 @@ export default function App() {
         />
 
         <div className="mt-6">
-          {activeView === 'table' ? (
+          {loading ? (
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl py-20 text-center">
+              <div className="inline-block w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4" />
+              <p className="text-slate-400">Loading your data...</p>
+            </div>
+          ) : activeView === 'table' ? (
             <PnLTable
               monthlyData={monthlyData}
               onDeleteEntry={deleteEntry}
@@ -167,7 +182,6 @@ export default function App() {
         </div>
       </div>
 
-      {/* Hidden file input for import */}
       <input
         ref={fileInputRef}
         type="file"
@@ -176,13 +190,9 @@ export default function App() {
         onChange={handleFileChange}
       />
 
-      {/* Slide-over panel */}
       {showPanel && (
         <>
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
-            onClick={closePanel}
-          />
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40" onClick={closePanel} />
           <EntryPanel
             editEntry={editEntry}
             onAdd={addEntry}
