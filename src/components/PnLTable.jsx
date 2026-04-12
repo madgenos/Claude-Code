@@ -1,23 +1,19 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronRight, Trash2, Pencil } from 'lucide-react'
-
-function fmt(n) {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(Math.abs(n))
-}
+import { fmtIDR } from '../utils/currency'
 
 function ProfitCell({ value }) {
   if (value === 0) return <span className="text-slate-500">—</span>
   const color = value > 0 ? 'text-emerald-400' : 'text-red-400'
-  return <span className={color}>{value > 0 ? '+' : '-'}{fmt(value)}</span>
+  const sign  = value > 0 ? '+' : '-'
+  return <span className={color}>{sign}{fmtIDR(value)}</span>
 }
 
 function EntryRow({ entry, onDelete, onEdit }) {
   const isRevenue = entry.type === 'revenue'
+  const displayAmount = entry.originalAmount ?? entry.amount
+  const currency = entry.currency || 'IDR'
+
   return (
     <tr className="border-t border-slate-800/50 group animate-slide-up">
       <td className="py-2.5 pl-10 pr-3">
@@ -25,16 +21,29 @@ function EntryRow({ entry, onDelete, onEdit }) {
           <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${isRevenue ? 'bg-emerald-400' : 'bg-red-400'}`} />
           <span className="text-slate-300 text-sm">{entry.description}</span>
         </div>
+        {/* FX info for USD entries */}
+        {currency === 'USD' && entry.fxRate && (
+          <p className="text-slate-500 text-xs pl-3.5 mt-0.5">
+            ${displayAmount.toLocaleString()} × {entry.fxRate.toLocaleString()} = {fmtIDR(entry.amount)}
+          </p>
+        )}
         {entry.note && <p className="text-slate-500 text-xs pl-3.5 mt-0.5">{entry.note}</p>}
       </td>
       <td className="py-2.5 px-3">
-        <span className="inline-block px-2 py-0.5 rounded-md text-xs bg-slate-800 text-slate-400">
-          {entry.category}
-        </span>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="inline-block px-2 py-0.5 rounded-md text-xs bg-slate-800 text-slate-400">
+            {entry.category}
+          </span>
+          {currency === 'USD' && (
+            <span className="inline-block px-1.5 py-0.5 rounded-md text-xs bg-violet-900/40 text-violet-400 border border-violet-800/50">
+              USD
+            </span>
+          )}
+        </div>
       </td>
       <td className="py-2.5 px-3 text-right">
         <span className={`text-sm font-medium ${isRevenue ? 'text-emerald-400' : 'text-red-400'}`}>
-          {isRevenue ? '+' : '-'}{fmt(entry.amount)}
+          {isRevenue ? '+' : '-'}{fmtIDR(entry.amount)}
         </span>
       </td>
       <td className="py-2.5 pl-3 pr-4">
@@ -60,8 +69,8 @@ function EntryRow({ entry, onDelete, onEdit }) {
 function MonthRow({ data, onDeleteEntry, onEditEntry }) {
   const [expanded, setExpanded] = useState(false)
   const hasEntries = data.entries.length > 0
-  const isEmpty = data.revenue === 0 && data.expenses === 0
-  const profitPct = data.revenue > 0
+  const isEmpty    = data.revenue === 0 && data.expenses === 0
+  const profitPct  = data.revenue > 0
     ? ((data.profit / data.revenue) * 100).toFixed(0)
     : null
 
@@ -73,38 +82,34 @@ function MonthRow({ data, onDeleteEntry, onEditEntry }) {
           hasEntries ? 'cursor-pointer hover:bg-slate-800/40' : ''
         } ${isEmpty ? 'opacity-40' : ''}`}
       >
-        {/* Month */}
         <td className="py-4 pl-4 pr-3">
           <div className="flex items-center gap-2">
-            {hasEntries ? (
-              expanded ? <ChevronDown size={14} className="text-slate-400 flex-shrink-0" /> : <ChevronRight size={14} className="text-slate-400 flex-shrink-0" />
-            ) : (
-              <span className="w-3.5" />
-            )}
+            {hasEntries
+              ? expanded
+                ? <ChevronDown size={14} className="text-slate-400 flex-shrink-0" />
+                : <ChevronRight size={14} className="text-slate-400 flex-shrink-0" />
+              : <span className="w-3.5" />
+            }
             <span className="font-semibold text-sm text-slate-200">{data.month}</span>
             {hasEntries && (
-              <span className="text-xs text-slate-500">{data.entries.length} item{data.entries.length !== 1 ? 's' : ''}</span>
+              <span className="text-xs text-slate-500">
+                {data.entries.length} item{data.entries.length !== 1 ? 's' : ''}
+              </span>
             )}
           </div>
         </td>
-
-        {/* Revenue */}
         <td className="py-4 px-3 text-right">
           {data.revenue > 0
-            ? <span className="text-emerald-400 font-medium text-sm">{fmt(data.revenue)}</span>
+            ? <span className="text-emerald-400 font-medium text-sm">{fmtIDR(data.revenue)}</span>
             : <span className="text-slate-700">—</span>
           }
         </td>
-
-        {/* Expenses */}
         <td className="py-4 px-3 text-right">
           {data.expenses > 0
-            ? <span className="text-red-400 font-medium text-sm">{fmt(data.expenses)}</span>
+            ? <span className="text-red-400 font-medium text-sm">{fmtIDR(data.expenses)}</span>
             : <span className="text-slate-700">—</span>
           }
         </td>
-
-        {/* Profit */}
         <td className="py-4 pl-3 pr-4 text-right">
           <div className="flex items-center justify-end gap-2">
             {!isEmpty && (
@@ -126,21 +131,17 @@ function MonthRow({ data, onDeleteEntry, onEditEntry }) {
         </td>
       </tr>
 
-      {/* Expanded entries */}
       {expanded && hasEntries && (
         <>
-          {/* Sub-header */}
-          <tr className="bg-slate-900/50">
+          <tr className="bg-slate-900/60">
             <td className="py-1.5 pl-10 pr-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Description</td>
             <td className="py-1.5 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Category</td>
-            <td className="py-1.5 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Amount</td>
+            <td className="py-1.5 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Amount (IDR)</td>
             <td className="py-1.5 pl-3 pr-4" />
           </tr>
-          {/* Revenue entries */}
           {data.entries.filter(e => e.type === 'revenue').map(entry => (
             <EntryRow key={entry.id} entry={entry} onDelete={onDeleteEntry} onEdit={onEditEntry} />
           ))}
-          {/* Expense entries */}
           {data.entries.filter(e => e.type === 'expense').map(entry => (
             <EntryRow key={entry.id} entry={entry} onDelete={onDeleteEntry} onEdit={onEditEntry} />
           ))}
@@ -151,11 +152,10 @@ function MonthRow({ data, onDeleteEntry, onEditEntry }) {
 }
 
 export default function PnLTable({ monthlyData, onDeleteEntry, onEditEntry }) {
-  const totalRevenue = monthlyData.reduce((s, m) => s + m.revenue, 0)
+  const totalRevenue  = monthlyData.reduce((s, m) => s + m.revenue, 0)
   const totalExpenses = monthlyData.reduce((s, m) => s + m.expenses, 0)
-  const totalProfit = totalRevenue - totalExpenses
-
-  const hasAnyData = monthlyData.some(m => m.entries.length > 0)
+  const totalProfit   = totalRevenue - totalExpenses
+  const hasAnyData    = monthlyData.some(m => m.entries.length > 0)
 
   return (
     <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
@@ -164,8 +164,8 @@ export default function PnLTable({ monthlyData, onDeleteEntry, onEditEntry }) {
           <thead>
             <tr className="border-b border-slate-800">
               <th className="py-3.5 pl-4 pr-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Month</th>
-              <th className="py-3.5 px-3 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">Revenue</th>
-              <th className="py-3.5 px-3 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">Expenses</th>
+              <th className="py-3.5 px-3 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">Revenue (IDR)</th>
+              <th className="py-3.5 px-3 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">Expenses (IDR)</th>
               <th className="py-3.5 pl-3 pr-4 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">Net P&L</th>
             </tr>
           </thead>
@@ -179,15 +179,14 @@ export default function PnLTable({ monthlyData, onDeleteEntry, onEditEntry }) {
               />
             ))}
           </tbody>
-          {/* Totals row */}
           <tfoot>
             <tr className="border-t-2 border-slate-700 bg-slate-800/50">
               <td className="py-4 pl-4 pr-3 text-sm font-bold text-white">Full Year</td>
               <td className="py-4 px-3 text-right text-sm font-bold text-emerald-400">
-                {totalRevenue > 0 ? fmt(totalRevenue) : '—'}
+                {totalRevenue > 0 ? fmtIDR(totalRevenue) : '—'}
               </td>
               <td className="py-4 px-3 text-right text-sm font-bold text-red-400">
-                {totalExpenses > 0 ? fmt(totalExpenses) : '—'}
+                {totalExpenses > 0 ? fmtIDR(totalExpenses) : '—'}
               </td>
               <td className="py-4 pl-3 pr-4 text-right text-sm font-bold">
                 {hasAnyData ? <ProfitCell value={totalProfit} /> : <span className="text-slate-700">—</span>}
@@ -201,7 +200,9 @@ export default function PnLTable({ monthlyData, onDeleteEntry, onEditEntry }) {
         <div className="py-16 text-center">
           <div className="text-4xl mb-3">📊</div>
           <p className="text-slate-400 font-medium">No entries yet</p>
-          <p className="text-slate-600 text-sm mt-1">Click "Add Entry" to record your first revenue or expense</p>
+          <p className="text-slate-600 text-sm mt-1">
+            Click "Add Entry" to record manually, or "Import" to load from Excel
+          </p>
         </div>
       )}
     </div>
