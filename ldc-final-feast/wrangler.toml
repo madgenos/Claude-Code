@@ -1,0 +1,10 @@
+# Cloudflare Pages project: The Final Feast (LDC Year-End Dinner 2026)
+name = "ldc-final-feast"
+pages_build_output_dir = "./public"
+compatibility_date = "2025-09-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ldc-final-feast"
+database_id = "8f2abe7d-b482-4963-9a4f-043e9f3ff806"
+migrations_dir = "migrations"

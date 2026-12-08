@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Departures board · The Final Feast</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f4c8a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%93%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--deep:#0f4c8a;--sky:#7cc4ff;--hot:#e8562a;--bg:#082039;--card:#0f3360;--panel:#0a1a2c;--track:#1c3350;--line:#24508a;--ink:#f2f7fd;--mute:#a9bfd8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0;letter-spacing:0}
+button,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+.masthead{background:var(--deep)}
+.masthead .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.eyebrow{color:var(--sky);font-weight:600;margin:0 0 8px}
+.masthead h1{font-size:clamp(40px,6vw,64px);color:#fff}
+.masthead .sub{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:600;color:var(--sky);font-size:clamp(20px,2.4vw,26px);margin:6px 0 0}
+.stamp{border:3px solid var(--hot);color:var(--hot);font-family:"Playfair Display",Georgia,serif;font-weight:600;padding:4px 12px;transform:rotate(-6deg);border-radius:6px;font-size:18px;white-space:nowrap}
+
+/* Lock screen */
+.lock{max-width:480px;margin:clamp(20px,6vw,60px) auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,34px);box-shadow:0 16px 34px -24px #000}
+.lock h2{font-size:32px}
+.lock p{color:var(--mute);margin:6px 0 18px}
+.lock label{display:block;font-weight:600;margin:0 0 6px}
+.lock input{width:100%;font-size:16px;padding:12px 14px;border:2px solid #fff;border-radius:12px;background:#fff;color:#0b1e33}
+.lock input::placeholder{color:#8a9bb0}
+.lock .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.go{background:var(--hot);color:#fff;border:0;border-radius:14px;padding:12px 22px;font-weight:600;font-size:17px;min-height:48px}
+.go:disabled{opacity:.6;cursor:wait}
+#lockMsg{margin:12px 0 0;font-weight:600;color:#ffb79f;min-height:1.5em}
+
+/* Board */
+.bar-top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;border-bottom:1px solid var(--line)}
+.headline{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:clamp(22px,3vw,30px);margin:0;flex:1 1 280px}
+.headline b{color:var(--sky)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--sky)}
+.btn.pri{background:var(--sky);border-color:var(--sky);color:#0b1e33}
+.meta{color:var(--mute);font-size:14px;margin:10px 0 0}
+.dupes{background:#13304d;border-left:4px solid var(--hot);padding:10px 14px;border-radius:8px;margin:16px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.panel{background:var(--panel);border-radius:16px;padding:18px 20px}
+.panel h3{color:var(--sky);font-size:22px;margin-bottom:12px}
+.r{margin-bottom:14px}.r .l{display:flex;justify-content:space-between;gap:8px;font-weight:600}.r .l b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:var(--track);border-radius:99px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--sky);transition:width .5s}
+.r.top .bar i{background:var(--hot)}
+.who{font-size:13px;color:var(--mute);margin-top:3px}
+.crewlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.crewlist span{background:var(--track);border-radius:99px;padding:4px 12px;font-size:14px}
+.empty{color:var(--mute);margin:0}
+.org{margin-top:18px}
+.tbl{overflow-x:auto}
+.org table{width:100%;border-collapse:collapse;font-size:15px}
+.org th,.org td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--track);vertical-align:top}
+.org th{color:var(--sky);font-weight:600;font-size:13px;letter-spacing:.03em;text-transform:uppercase}
+.org td{white-space:pre-wrap;overflow-wrap:anywhere}
+.org td:first-child{white-space:nowrap;font-weight:600}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--sky);color:#0b1e33;font-weight:600;padding:10px 18px;border-radius:12px;box-shadow:0 10px 30px -10px #000;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.bar-top{position:static}}
+</style>
+</head>
+<body>
+<header class="band masthead">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">The Final Feast · LDC Year-End Dinner 2026</p>
+      <h1>Departures board</h1>
+      <p class="sub">Organisers only. Nabil &amp; Sabrina's bridge.</p>
+    </div>
+    <span class="stamp">CREW ONLY</span>
+  </div>
+</header>
+
+<main class="band" style="padding-top:0">
+  <div class="wrap">
+    <form class="lock" id="lock" autocomplete="on">
+      <h2>Show your papers</h2>
+      <p>Enter the organiser passcode to open the manifest. It's kept in this tab only and forgotten when you close it.</p>
+      <label for="key">Organiser passcode</label>
+      <input type="password" id="key" name="password" autocomplete="current-password" placeholder="Passcode" required>
+      <div class="row"><button type="submit" class="go" id="unlock">⚓ Unlock the board</button></div>
+      <p id="lockMsg" role="status"></p>
+    </form>
+
+    <section id="board" hidden aria-live="polite">
+      <div class="bar-top">
+        <p class="headline" id="headline">Loading the manifest…</p>
+        <div class="tools">
+          <button type="button" class="btn" id="refresh">↻ Refresh</button>
+          <button type="button" class="btn pri" id="copy">📋 Copy summary</button>
+          <button type="button" class="btn" id="csv">⬇ Download CSV</button>
+          <button type="button" class="btn" id="logout">🔒 Lock</button>
+        </div>
+      </div>
+      <p class="meta" id="meta"></p>
+      <div class="dupes" id="dupes" hidden></div>
+      <div class="grid">
+        <div class="panel"><h3>Departure dates</h3><div id="pDates"></div></div>
+        <div class="panel"><h3>Destination</h3><div id="pDest"></div></div>
+        <div class="panel"><h3>The karaoke debate</h3><div id="pKar"></div></div>
+        <div class="panel"><h3>Crew on board</h3><div id="pAttend"></div><div class="crewlist" id="crew"></div></div>
+      </div>
+      <div class="panel org"><h3>Organiser's collection</h3><p class="meta" style="margin:-4px 0 8px">Dietary needs and comments. Only visible here.</p>
+        <div class="tbl"><table><thead><tr><th>Name</th><th>Dietary</th><th>Comments</th></tr></thead><tbody id="rows"></tbody></table></div>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SKEY="ldcFeastAdminKey";
+let key="",data=null,timer=null,busy=false;
+try{key=sessionStorage.getItem(SKEY)||""}catch(e){}
+
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2200)}
+async function api(path){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
+  try{return await fetch(path,{headers:{"x-admin-key":key},cache:"no-store",signal:ac.signal})}finally{clearTimeout(t)}
+}
+function lock(msg){
+  key="";data=null;clearInterval(timer);timer=null;try{sessionStorage.removeItem(SKEY)}catch(e){}
+  $("board").hidden=true;$("lock").hidden=false;$("lockMsg").textContent=msg||"";$("key").value="";$("key").focus();
+}
+function rows(items,total){
+  const max=Math.max(0,...items.map(i=>i.count));
+  return items.map(i=>{const p=total?Math.round(i.count/total*100):0,top=i.count&&i.count===max;
+    return `<div class="r${top?" top":""}"><div class="l"><span>${esc(i.label)}${top?" 👑":""}</span><b>${i.count} · ${p}%</b></div><div class="bar"><i style="width:${p}%"></i></div>${i.names&&i.names.length?`<div class="who">${esc(i.names.join(", "))}</div>`:""}</div>`}).join("");
+}
+function render(d){
+  const T=d.totals;
+  $("headline").innerHTML=T.filed?`<b>${T.filed}</b> manifest${T.filed===1?"":"s"} filed · <b>${T.confirmed}</b> confirmed aboard`:"No manifests filed yet. Share the link!";
+  $("meta").textContent=`${T.going} coming or maybe · updated ${new Date(d.generatedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})} · refreshes every 30 seconds`;
+  $("pDates").innerHTML=rows(d.dates,T.going);
+  $("pDest").innerHTML=rows(d.destinations.map(x=>({...x,names:x.names})),T.going);
+  $("pKar").innerHTML=rows(d.karaoke,T.going);
+  $("pAttend").innerHTML=rows(d.attendance.map(x=>({...x,names:[]})),T.filed);
+  $("crew").innerHTML=d.crew.length?d.crew.map(c=>`<span>${c.attend==="yes"?"✅":c.attend==="maybe"?"🤔":"❌"} ${esc(c.name)}</span>`).join(""):`<p class="empty">Nobody aboard yet.</p>`;
+  $("rows").innerHTML=d.remarks.length?d.remarks.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.diet||"–")}</td><td>${esc(r.notes||"–")}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">No remarks yet.</td></tr>`;
+  const du=$("dupes");
+  if(d.duplicates.length){du.hidden=false;du.innerHTML=`<b>Possible duplicates:</b> ${d.duplicates.map(x=>`${esc(x.name)} (×${x.count})`).join(", ")}. Probably the same person on two devices. Check the CSV and count them once.`}else du.hidden=true;
+}
+async function load(first){
+  if(busy)return;busy=true;$("refresh").disabled=true;
+  try{
+    const r=await api("/api/admin/summary");
+    if(r.status===401){lock(first?"That passcode doesn't match. Check with your co-organiser and try again.":"Your session expired. Enter the passcode again.");return}
+    if(r.status===429){lock("Too many attempts. Wait a few minutes and try again.");return}
+    const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||"");
+    data=j;
+    if(first){try{sessionStorage.setItem(SKEY,key)}catch(e){}$("lock").hidden=true;$("board").hidden=false;clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load()},30000)}
+    render(j);
+  }catch(e){
+    if(first)lock("Couldn't reach the board right now. Check your connection and try again.");
+    else toast("Couldn't refresh. Will try again shortly.");
+  }finally{busy=false;$("refresh").disabled=false;$("unlock").disabled=false}
+}
+$("lock").addEventListener("submit",e=>{e.preventDefault();key=$("key").value.trim();if(!key){$("lockMsg").textContent="Enter the passcode first.";return}$("unlock").disabled=true;$("lockMsg").textContent="Checking your papers…";load(true)});
+$("refresh").addEventListener("click",()=>load().then(()=>toast("Board refreshed")));
+$("logout").addEventListener("click",()=>lock("Board locked."));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&data&&key)load()});
+
+function summary(d){
+  const pct=(n,t)=>t?Math.round(n/t*100)+"%":"0%";
+  const lead=list=>{const m=Math.max(0,...list.map(x=>x.count));return x=>x.count&&x.count===m?" 👑":""};
+  const ld=lead(d.dates),lv=lead(d.destinations),lk=lead(d.karaoke);
+  return ["🚢 *The Final Feast · LDC Year-End Dinner 2026*",`${d.totals.filed} manifests filed · ${d.totals.confirmed} confirmed aboard`,"",
+    "*Crew*",...d.attendance.map(a=>`${a.label}: ${a.count}${a.names.length?" ("+a.names.join(", ")+")":""}`),"",
+    "*Departure dates*",...d.dates.map(x=>`${x.label}: ${x.count} (${pct(x.count,d.totals.going)})${ld(x)}`),"",
+    "*Destination*",...d.destinations.map(x=>`${x.label}: ${x.count} (${pct(x.count,d.totals.going)})${lv(x)}`),"",
+    "*Karaoke debate*",...d.karaoke.map(x=>`${x.label}: ${x.count}${lk(x)}`),
+    ...(d.remarks.length?["","*Special cargo & remarks*",...d.remarks.map(r=>`- ${r.name}: ${[r.diet,r.notes].filter(Boolean).join(" | ")}`)]:[]),
+    ...(d.duplicates.length?["","Possible duplicates: "+d.duplicates.map(x=>x.name).join(", ")]:[])].join("\n");
+}
+$("copy").addEventListener("click",async()=>{
+  if(!data)return;try{await navigator.clipboard.writeText(summary(data));toast("Summary copied. Paste it into WhatsApp.")}catch(e){toast("Copy blocked by the browser.")}
+});
+$("csv").addEventListener("click",async()=>{
+  try{
+    const r=await api("/api/admin/export.csv");if(r.status===401){lock("Your session expired. Enter the passcode again.");return}if(!r.ok)throw 0;
+    const url=URL.createObjectURL(await r.blob()),a=document.createElement("a");
+    a.href=url;a.download=`ldc-final-feast-${new Date().toISOString().slice(0,10)}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    toast("CSV downloaded");
+  }catch(e){toast("Couldn't download the CSV. Try again.")}
+});
+
+if(key){$("lockMsg").textContent="Opening the board…";$("unlock").disabled=true;load(true)}else $("key").focus();
+}
+</script>
+</body>
+</html>

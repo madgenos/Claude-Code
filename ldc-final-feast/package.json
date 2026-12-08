@@ -1,0 +1,16 @@
+{
+  "name": "ldc-final-feast",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The Final Feast: LDC Year-End Dinner 2026 invitation and voting site on Cloudflare Pages + D1",
+  "type": "module",
+  "scripts": {
+    "db:migrate:local": "wrangler d1 migrations apply ldc-final-feast --local",
+    "db:migrate:remote": "wrangler d1 migrations apply ldc-final-feast --remote",
+    "dev": "npm run db:migrate:local && wrangler pages dev public",
+    "deploy": "wrangler pages deploy public --project-name ldc-final-feast --branch main"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
