@@ -43,11 +43,12 @@ npm run dev                                          # applies migrations locall
 
 ## Deploy
 
-```bash
-npx wrangler login            # or set CLOUDFLARE_API_TOKEN (Pages: Edit, D1: Edit)
-npm run db:migrate:remote     # only when a new migration is added
-npm run deploy
-```
+The Pages project is connected to GitHub (`madgenos/Claude-Code`, root directory `ldc-final-feast`, output `public`,
+no build command). **Every push to branch `claude/inspiring-mendel-b3l29o` deploys to production automatically.**
+Bindings come from `wrangler.toml` (D1 `DB`); the `ADMIN_KEY` secret lives in the Pages project settings.
+
+Manual deploy from a laptop also works: `npx wrangler login && npm run deploy`.
+New migrations: `npm run db:migrate:remote`.
 
 Change the organiser passcode: `npx wrangler pages secret put ADMIN_KEY --project-name ldc-final-feast`.
 
